@@ -1,141 +1,278 @@
 # Men in HR Connect
 
-**Version 0.8.0 — public website + gated student applications + administrator dashboard + private session library + attendance workflow + member certificates** for the Men in HR mentorship initiative being developed within JKUAT HRSA.
+**A digital platform for the Men in HR mentorship initiative at JKUAT.**
 
-## Milestone 4 — deployment readiness (new)
+Men in HR Connect brings the programme's public information and its developing coordination tools into one place. It is being built progressively: from a professional programme website into a secure platform for managing cohorts, sessions, attendance, learning resources and participant engagement.
 
-- GitHub Actions workflow for core tests, frontend unit tests, version/security-default checks, and production build.
-- Dependency-free `npm run verify:release` checks API routes, migrations, closed-by-default flags, security headers and secret exclusions.
-- Read-only staging checks via `npm run smoke:staging -- https://YOUR-TEST-SITE.netlify.app` (only on a closed staging site; no student information).
-- Detailed [`deployment runbook`](docs/deployment-runbook.md) and [`go-live checklist`](docs/go-live-checklist.md).
-- **Supabase is provisioned:** all three database migrations are applied; Cohort 1 is closed, and the approved owner account is allowlisted.
-- **Netlify is not deployed yet.** Website hosting, live authentication, and cloud backup are not activated. Student registration remains closed.
+- **Live website:** [men-in-hr-connect.netlify.app](https://men-in-hr-connect.netlify.app/)
+- **Repository:** [morrissey-dev/Men-in-Hr](https://github.com/morrissey-dev/Men-in-Hr)
+- **Application version:** `0.8.0`
 
-## Milestone 5 — private session and member workflow (feature branch only)
+---
 
-- Coordinator-only cohort roster and attendance CSV preview/review/import; exact normalized-name matching; explicit decisions; no inferred absence records.
-- Private resumable upload of completed Google Meet audio/video files, coordinator sharing/revocation, draft AI transcript/summary/action items, and PDF certificates assigned to individual invited members.
-- The site does not join or record live meetings. AI provider settings are not configured; all new privacy, attendance, media, consent, AI, certificate, invite, and member-access gates remain off.
-- New migrations `202611140001_private_session_library.sql` and `202611140002_attendance_import_transactions.sql` are review-only and have not been applied to any database.
-- Work is confined to `feature/meet-recordings-member-portal`; do not merge, apply SQL, set production secrets, provision real members, or deploy until the privacy/provider/retention approvals and staging review are complete. See [`session library operator guide`](docs/session-library-setup.md).
+## About the initiative
 
-## What works now
+Men in HR is a cohort-based mentorship initiative for male Human Resource students at Jomo Kenyatta University of Agriculture and Technology (JKUAT). It is designed to strengthen participants' personal development, professional identity, career readiness, leadership and understanding of the HR profession.
 
-### Milestone 3: Administrator workspace (new)
+The programme combines facilitated discussions, practical activities, peer learning and engagement with HR practitioners. The platform is intended to support the programme before, during and after each cohort.
 
-- Private `/admin` route with email-code authentication for previously approved Supabase Auth users (`shouldCreateUser: false`).
-- `/api/admin/session`, `/api/admin/applications`, `/api/admin/cohorts` protected Netlify endpoints. Every call verifies the Supabase Auth access token and checks an active database administrator membership.
-- Private applications list (filter, page, review interests and motivation), allowed application decisions, locked withdrawals.
-- Two roles: `coordinator` for reviewing applications and `owner` for draft cohort creation and safely gated opening/closing.
-- Audited database RPCs commit status changes and their logs atomically.
-- **Admin is OFF by default** until approved manual account provisioning, both SQL migrations and Netlify and Supabase configuration. See [`docs/admin-setup.md`](docs/admin-setup.md).
+## What the platform provides
 
-### Milestones 1 and 2
+The repository contains the public website and the developing private programme-management workflows.
 
-- The entire v0.1.0 site (Home, About, Programme, Events, Get Involved, Contact, Privacy, 404) remains in place.
-- New `/apply` page with a mobile-responsive interest form, accessible labels and on-page validation.
-- Students choose **1–3 of the eight approved programme topics**; no student account needed.
-- Netlify GET `/api/application-status` checks if real applications are open; POST `/api/applications` securely handles submissions.
-- Server-side validation, Cloudflare Turnstile verification, honeypot, exact Origin checking, request-size checks and Netlify function rate limiting.
-- Supabase PostgreSQL migration for cohorts and applications. RLS enabled; anonymous and authenticated table privileges revoked; private secret stored server-side only.
-- A duplicate email for the same cohort receives a generic confirmation rather than revealing whether it already exists.
-- The Privacy page documents the current workflow and conditionally shows approved contact and retention information when registration is enabled.
-- Forty-one backend core tests plus frontend unit tests run through GitHub Actions for validation and server logic. **Applications stay CLOSED by default**, including on static Vite previews.
+### Public website
 
-## Important status
+- Programme overview, objectives and curriculum.
+- Cohort programme information, sessions and speaker details.
+- Events, contact and participation information.
+- Privacy information and a student application experience.
+- Responsive layouts for desktop and mobile devices.
 
-**The public website has not been deployed to Netlify yet.** The Supabase project is connected and its three migrations have been applied; one owner account is authorised. Live website hosting, OTP sign-in, cloud backup, and student registration still require Netlify setup and end-to-end verification. No real student applications or facilitator backups have been stored.
+### Coordinator workspace
 
-## Run website locally
+The codebase includes a private administration area with:
 
-Requires Node.js 20.19+ or Node 22.12+.
+- Email one-time-code sign-in for pre-provisioned administrators.
+- Role-aware coordinator and owner permissions.
+- Application review and cohort administration.
+- A facilitator desk for preparing programme sessions.
+- Session planning and facilitator follow-up tools.
+
+### Attendance and session management
+
+The main branch includes the attendance workflow implementation:
+
+- Import an approved cohort roster from a Google Forms CSV export.
+- Create and manage programme sessions.
+- Upload Google Meet attendance-tracker CSV reports.
+- Preview records and suggest exact, normalised-name matches.
+- Review duplicate, ambiguous and unmatched participants before confirming an import.
+- View participant attendance history, cohort summaries and unmatched-row reports.
+- Export attendance information to CSV.
+
+**Attendance is not collected directly from Google Meet.** The coordinator downloads a report from the attendance-tracker extension and uploads it for review. Missing records are not automatically treated as absences.
+
+### Session library and member access
+
+The codebase also contains gated foundations for:
+
+- Private session recording uploads and controlled sharing.
+- Reviewed session notes and AI-assisted draft transcripts, summaries and action items.
+- Invitation-based participant access.
+- Individual certificate assignment and downloads.
+
+The website does not join or record live Google Meet calls. Recordings must be created through the organiser's approved meeting workflow and uploaded separately.
+
+## Current implementation and release status
+
+The public website is published. The private management capabilities in the repository are **not automatically active in production**.
+
+| Area | Repository status | Live-use requirement |
+| --- | --- | --- |
+| Public programme website | Available | Confirm current hosting and site configuration |
+| Student applications | Implemented; closed by default | Approved privacy, retention, anti-abuse and intake configuration |
+| Administrator workspace | Implemented; disabled by default | Approved administrator provisioning and secure Netlify/Supabase configuration |
+| Attendance and session workflow | Included in `main` | Review and apply the new migrations in staging, then complete end-to-end verification |
+| Recordings, certificates and member portal | Implemented behind feature gates | Staging verification, access-control checks and approved privacy/retention procedures |
+| AI-assisted session processing | Configurable implementation; disabled by default | Approved provider, server-side credentials and data-processing approval |
+
+The original application, administration and facilitator-cloud database migrations are separate from the newer session-library and attendance migrations. The newer migrations must be reviewed and tested in an isolated staging project before any production database change.
+
+All feature switches in [`.env.example`](.env.example) default to `false`. A successful build or automated test run does not, by itself, mean a feature is ready for real participant data.
+
+## Technology stack
+
+| Layer | Technologies |
+| --- | --- |
+| Frontend | React 18, TypeScript, Vite |
+| Routing and interface | React Router, Lucide React |
+| Backend | Netlify Functions |
+| Database | Supabase PostgreSQL |
+| Authentication | Supabase Auth |
+| Private file storage | Supabase Storage |
+| Resumable uploads | TUS client |
+| Application abuse protection | Cloudflare Turnstile |
+| Testing | Vitest, Node.js test runner |
+| Hosting | Netlify |
+| Source control and CI | GitHub, GitHub Actions |
+
+## Architecture at a glance
+
+1. The React application serves the public website and authenticated coordinator/member interfaces.
+2. Netlify Functions provide server-side API routes for protected operations.
+3. Supabase stores programme and application data, authenticates approved users and stores private media.
+4. Server-side functions verify access tokens and permissions before accessing protected data.
+5. Feature flags and database policies keep unfinished or unapproved workflows closed.
+
+Private Supabase credentials and AI-provider credentials must remain on the server. Browser-visible `VITE_*` variables must contain public configuration only.
+
+## Run locally
+
+### Prerequisites
+
+- Node.js 22 LTS.
+- npm.
+- Git.
+
+### Installation
 
 ```bash
-npm install
+git clone https://github.com/morrissey-dev/Men-in-Hr.git
+cd Men-in-Hr
+npm ci
+```
+
+### Start the frontend
+
+```bash
 npm run dev
 ```
 
-The site runs at `http://localhost:5173` by default. The `/apply` route opens and accurately displays **Applications are currently closed** without a configured Netlify backend.
+Vite serves the frontend locally, normally at [http://localhost:5173](http://localhost:5173).
+
+**Note:** `npm run dev` starts Vite only. It does not run Netlify Functions or provide a live Supabase backend. To test the `/api/*` routes locally, install the Netlify CLI and use:
 
 ```bash
-npm run verify:release # dependency-free checks for release defaults
-npm run build       # type-check + production build
-npm run test        # existing Vitest content tests (requires npm install)
-npm run test:core   # 32 offline registration/admin tests on Node 22+
+netlify dev
 ```
 
-## Activate secure student applications — NOT required for visual preview
+Use synthetic test data only. Do not use real participant records in local development.
 
-1. Deploy the public website from the GitHub `main` branch to Netlify using `npm run build` and `dist`. No secrets are needed for this initial public-only deploy.
-2. The dedicated Supabase project already has all three migrations applied. Verify that `public.cohorts` keeps `cohort-1` closed and that anonymous/authenticated direct table access is denied.
-3. Keep `APPLICATIONS_OPEN=false`, `PRIVACY_APPROVED=false`, and `RETENTION_PROCESS_ACTIVE=false`. Student registration must not be enabled until the institution approves the privacy notice, data controller, collection fields, retention/deletion process and anti-abuse protections.
-4. Configure Cloudflare Turnstile for the actual approved hostname before enabling intake. Set the site key and private secret in the correct frontend/server locations.
-5. Run integration checks on a closed staging deployment: malformed form -> 400, wrong Origin -> 403, invalid Turnstile -> 400, closed cohort -> 503, and anonymous Supabase table reads -> denied. Review the privacy notice and mobile accessibility.
-6. Only after formal approval and security testing, enable the database cohort and all required server-side gates together. Document the person responsible for deletion and test that process before collecting real applications.
+## Configuration
 
-**Never** place `SUPABASE_SECRET_KEY`, `TURNSTILE_SECRET_KEY`, personal application data or `.env` values in frontend code, GitHub or screenshots.
+Start with [`.env.example`](.env.example) to understand the available configuration variables. The exact values depend on the environment and the features being tested.
 
-### Local Netlify function testing
+- Keep populated `.env` files out of Git.
+- Store `SUPABASE_SECRET_KEY`, Turnstile secrets and AI-provider keys in server-side environment settings only.
+- Never place a Supabase secret or AI key in a `VITE_*` variable.
+- Keep application, administrator, attendance, media, member and AI feature flags disabled until the relevant approvals and staging checks are complete.
+- Use a separate Supabase staging project for migration and integration testing.
 
-Install Netlify CLI separately when internet is available, then run `netlify dev` to exercise the real `/api/*` routes locally. The standard Vite `npm run dev` command does not run Netlify functions; closed status in Vite preview is expected. Check the Netlify CLI documentation for setting development environment variables. Locally set `SITE_ORIGIN` to the exact local Netlify dev origin if intentionally testing submissions with approved TEST data and valid Turnstile credentials.
+See the [administrator setup guide](docs/admin-setup.md), [session library operator guide](docs/session-library-setup.md) and [deployment runbook](docs/deployment-runbook.md) for operational details.
 
-## Design decisions and data minimisation
+## Database migrations
 
-- Collect full name, email, institution, study level, 1–3 topics and optional motivation only.
-- Require an adult-only confirmation in the initial prototype; applicants younger than 18 are not eligible via this form pending an approved safeguarding arrangement. The broader initiative eligibility is **not** being redefined by this software decision.
-- No phone number, identification number, health information or password collected.
-- No public application listing, mentor matching, public account creation or automated emails yet. Staff-only admin logins now require explicit manual provisioning; the dashboard remains disabled by default.
-- The database insert uses a server-only secret key, which bypasses RLS. It must never be exposed to browser clients.
-- Document and OPERATE deletion: `APPLICATION_RETENTION_DAYS` describes an approved maximum, **not** an automatic deletion task. `RETENTION_PROCESS_ACTIVE` must not be set without a real, tested deletion process.
-- Cloudflare, Netlify and Supabase provider arrangements and international transfer safeguards need review before live collection.
+Database migrations are maintained in [`supabase/migrations/`](supabase/migrations/).
+
+Before applying a migration:
+
+1. Read the complete SQL and identify the tables, policies, grants, functions and constraints it changes.
+2. Apply it to an isolated staging project first.
+3. Verify row-level security (RLS) and confirm that unauthorised roles cannot read or modify private records.
+4. Run the application integration tests with synthetic data.
+5. Obtain explicit approval before changing the production database.
+
+Do not run pending migrations against production merely to make a feature appear in the dashboard.
+
+## Quality checks
+
+Run the following commands before submitting a change:
+
+```bash
+npm run verify:release
+npm run test:core
+npm test
+npm run build
+```
+
+| Command | Purpose |
+| --- | --- |
+| `npm run verify:release` | Checks release defaults, security-sensitive configuration and required project files |
+| `npm run test:core` | Runs backend and workflow tests with Node's test runner |
+| `npm test` | Runs frontend unit tests with Vitest |
+| `npm run build` | Type-checks and builds the production frontend |
+
+GitHub Actions runs the repository's automated verification workflow on supported pushes and pull requests. Passing CI does not replace staging, security, privacy or live integration testing.
 
 ## Project structure
 
 ```text
-src/
-  components/               # shared UI, including Turnstile
-  data/content.ts           # editable programme topics & events
-  lib/application-*.ts      # shared form validation and public status helper
-  pages/Apply.tsx           # student registration page
-  pages/Admin.tsx           # private, role-aware coordinator dashboard (off by default)
-  lib/admin-auth.ts         # Supabase Auth sign-in and bearer-token API caller
-  pages/                    # all original pages
-  styles/global.css         # original stylesheet extended for form
-netlify/
-  functions/                # registration + authenticated admin endpoints
-  lib/application-server.ts # trusted registration backend
-  lib/admin-server.ts       # token verification + role-authorised admin actions
-supabase/migrations/        # PostgreSQL tables + RLS/grants
-spec and process: docs/
-tests/application.test.mjs   # fast offline registration tests
-tests/admin.test.mjs         # admin security and RBAC tests
+Men-in-Hr/
+├── .github/workflows/     # GitHub Actions CI
+├── docs/                  # Setup guides, design notes and runbooks
+├── netlify/
+│   ├── functions/         # Serverless API endpoints
+│   └── lib/               # Server-side application logic
+├── public/                # Static public assets
+├── scripts/               # Release and staging verification scripts
+├── src/
+│   ├── components/        # Shared React components
+│   ├── data/              # Programme content and curriculum
+│   ├── lib/               # Frontend helpers and API clients
+│   ├── pages/              # Public, admin and member pages
+│   └── styles/             # Application styles
+├── supabase/
+│   └── migrations/        # PostgreSQL schema and security migrations
+├── tests/                 # Automated tests
+├── .env.example           # Safe configuration template
+├── netlify.toml           # Netlify build and routing configuration
+├── package.json
+└── README.md
 ```
 
-## Admin dashboard — activation requires institutional approval
+## Documentation
 
-The dashboard is viewable at `/admin` but **disabled by default**. For its verified login, database migration, roles, audited decisions and test procedure, follow **[`docs/admin-setup.md`](docs/admin-setup.md)**. Never publish real applicant information to an unapproved environment.
+| Document | What it covers |
+| --- | --- |
+| [Attendance management design](docs/attendance-management-design.md) | Attendance data model, CSV workflow, matching and review rules |
+| [Administrator setup](docs/admin-setup.md) | Admin authentication, roles and environment configuration |
+| [Session library setup](docs/session-library-setup.md) | Attendance, private recordings, member access and AI workflow gates |
+| [Deployment runbook](docs/deployment-runbook.md) | Build, deployment and verification procedures |
+| [Go-live checklist](docs/go-live-checklist.md) | Approvals and checks required before enabling live intake |
+| [Facilitation desk](docs/facilitation-desk.md) | Facilitator planning tools |
+| [Session management](docs/session-management.md) | Session follow-up and facilitator workflow |
 
-## Git / preservation
+## Development workflow
 
-This release **extends** the existing project; it does not regenerate or replace working pages. Compare `docs/source-checksums.txt` and `docs/development-log.md` to review changes. After review:
+Use a separate branch for each focused change. Suggested branch prefixes:
 
-```bash
-git add .
-git commit -m "feat: add role-protected mentorship administration"
-```
+- `feat/` — new functionality.
+- `fix/` — bug fixes.
+- `docs/` — documentation changes.
+- `chore/` — maintenance and tooling.
 
-The project is maintained in `morrissey-dev/Men-in-Hr`; GitHub Actions verifies backend tests, frontend tests, release defaults and the production build. A successful CI build does not replace live Netlify/Supabase integration tests.
+Before opening a pull request:
 
-## v0.5.0 — Personal Facilitation Desk
+1. Sync with `main`.
+2. Keep the change focused and explain why it is needed.
+3. Run the quality checks listed above.
+4. Update relevant documentation and tests.
+5. Open a pull request for review.
 
-Inside `/admin`, the personal facilitator (identified by server-side `FACILITATOR_USER_ID` and approved `owner` role) can generate and edit 60-minute session plans for both preliminary engagements and all eight mentorship weeks. Plans support guest/no-guest alternatives, low-data participation, previous-commitment check-ins, Markdown export and a ChatGPT Plus-compatible enhancement prompt. The feature is **closed by default**, needs the live admin setup, has no AI API costs, and does not store session notes on the server. See `docs/facilitation-desk.md`.
+Do not commit real participant data, meeting recordings, transcripts, certificates, credentials or populated environment files.
 
-## v0.6.0 — Personal session management
+## Privacy and security
 
-`/admin` → **My Facilitation Desk** (only the specifically authorised owner account) now includes locally saved plans, session-date and anonymous summary notes, guest briefs, copy-only WhatsApp reminders and follow-ups, feedback questions, and cross-week commitment reminders. This uses device-local browser storage, **not** a central database: export backups and do not enter student personal information. See `docs/session-management.md`. Registration and remote facilitator-storage are still disabled.
+This platform may process student and programme information. Development and operation must follow the data-handling requirements approved by the responsible JKUAT HRSA authority.
 
-## v0.7.0 — Supabase PostgreSQL setup + optional manual cloud backup
+- Collect and retain only information required for the programme.
+- Restrict private records to authorised users.
+- Enforce access on the server and through database policies; hiding a frontend page is not authorisation.
+- Obtain the required approval before recording, uploading or processing meeting media.
+- Keep AI processing disabled until the provider and data-processing arrangements are approved.
+- Use synthetic records in tests and examples.
 
-The third migration, owner-only private workspace table, and admin-only GET/PUT cloud-backup endpoint are deployed to the Supabase database; the hosting integration is still pending.
-**The database is connected and all three migrations are applied. Netlify is not deployed yet, and cloud backup remains OFF** until the hosting configuration and security tests are complete.
-Follow [PostgreSQL connection instructions](docs/postgres-connection.md). No database password, secret key, or student data belongs in GitHub.
+The go-live checklist and operator guides describe the current release gates. They do not replace institutional approval or a review of applicable data-protection obligations.
+
+## Roadmap
+
+- [x] Public programme website.
+- [x] Student application workflow with closed-by-default intake.
+- [x] Role-protected administrator foundations.
+- [x] Facilitator planning and session-management tools.
+- [x] Attendance CSV workflow and reporting implementation.
+- [x] Private session-library and invitation-based member workflow foundations.
+- [ ] Review and test the newer database migrations in staging.
+- [ ] Complete end-to-end verification of attendance, media and member workflows.
+- [ ] Resolve and verify production administrator configuration.
+- [ ] Complete the required privacy, retention and operational approvals before enabling gated features.
+
+## Project ownership
+
+Men in HR Connect is maintained in the [`morrissey-dev/Men-in-Hr`](https://github.com/morrissey-dev/Men-in-Hr) repository to support the Men in HR mentorship initiative at JKUAT HRSA.
+
+For programme information, use the [public website](https://men-in-hr-connect.netlify.app/).
+
+## Licence
+
+No licence file is currently included in this repository. Do not assume that public visibility grants permission to reuse, modify or redistribute the code. Contact the repository owner before doing so.
